@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 用量面板｜Windows 工作列小工具</title>
+  <meta name="description" content="在 Windows 11 工作列查看 Codex、Claude Code、Antigravity 的訂閱用量。">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI 用量面板｜Windows 工作列小工具">
+  <meta property="og:description" content="在工作列一眼看懂三套 AI 工具還剩多少用量。">
+  <meta property="og:url" content="https://hellopages.github.io/ai-usage-panel/">
+  <link rel="canonical" href="https://hellopages.github.io/ai-usage-panel/">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: #f6f4ef;
+      color: #192428;
+      --text: #192428;
+      --muted: #4e5b5e;
+      --line: #d9d8d0;
+      --accent: #203c7b;
+      --accent-hover: #162d62;
+      --surface: #fffef9;
+      --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 22px; }
+    body { margin: 0; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #9a4c1e; outline-offset: 4px; }
+    .wrap { width: min(calc(100% - 64px), 1116px); margin-inline: auto; }
+    .site-header, .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .site-header { padding-block: 22px; border-bottom: 1px solid var(--line); }
+    .site-name { display: flex; align-items: center; gap: 9px; font-weight: 720; }
+    .mark {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      width: 24px;
+      height: 24px;
+      padding-bottom: 6px;
+      color: #fff;
+      background: #203c7b;
+      border-radius: 5px;
+    }
+    .mark i { width: 3px; height: 5px; background: currentColor; }
+    .mark i:nth-child(2) { height: 8px; }
+    .mark i:nth-child(3) { height: 11px; }
+    .doc-link { display: inline-block; padding-block: 10px; font-weight: 620; white-space: nowrap; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
+      align-items: center;
+      gap: clamp(30px, 7vw, 92px);
+      padding-block: clamp(44px, 8vw, 94px) clamp(38px, 6vw, 76px);
+    }
+    .compat {
+      margin: 0 0 14px;
+      font-size: .9rem;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    h1, h2, p, figure { margin: 0; }
+    h1 { line-height: 1.04; letter-spacing: -.045em; font-size: clamp(2.5rem, 5.5vw, 5.1rem); }
+    .lead {
+      max-width: 46ch;
+      margin-top: 23px;
+      color: var(--muted);
+      font-size: clamp(1.03rem, 1.8vw, 1.22rem);
+      line-height: 1.72;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 27px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      max-width: 100%;
+      padding: 9px 15px;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid #a0a9b5;
+      border-radius: var(--radius);
+      text-decoration: none;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+    .button[hidden] { display: none; }
+    .button:hover { background: #eeeee9; }
+    .primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .primary:hover { background: var(--accent-hover); }
+    .preview {
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      min-height: 320px;
+      background: #263747;
+      color: #f4f6fb;
+      border: 1px solid #354756;
+      border-radius: 10px;
+    }
+    .preview-desktop {
+      display: grid;
+      gap: 22px;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      padding: 23px 21px 15px;
+    }
+    .demo-label { align-self: start; color: #e4ebf2; font-size: .82rem; }
+    .preview-panel {
+      justify-self: end;
+      width: min(100%, 277px);
+      background: #142236;
+      border: 1px solid #526377;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .demo-title {
+      padding: 12px 14px;
+      border-bottom: 1px solid #425369;
+      font-size: .91rem;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+    .preview-panel dl { margin: 0; padding: 0 14px; }
+    .usage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+    }
+    .usage + .usage { border-top: 1px solid #35475a; }
+    .usage dt { font-size: .91rem; }
+    .usage dd {
+      margin: 0;
+      font-size: clamp(1.22rem, 2.3vw, 1.78rem);
+      line-height: 1.42;
+      font-weight: 730;
+      font-variant-numeric: tabular-nums;
+      color: #f5d6ac;
+    }
+    .taskbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      min-height: 49px;
+      padding: 7px 18px;
+      color: #e8edf3;
+      border-top: 1px solid #536170;
+      background: #17232e;
+      font-size: .82rem;
+    }
+    .taskbar-caption { white-space: nowrap; }
+    .taskbar-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid #6e88ad;
+      border-radius: 5px;
+      background: #263e5f;
+      color: #fff;
+      font-weight: 680;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .taskbar-strip span[aria-hidden] { color: #b8cbe6; }
+    figcaption { padding-top: 10px; color: var(--muted); text-align: right; font-size: .84rem; line-height: 1.55; }
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(0, 1fr);
+      gap: clamp(26px, 7vw, 86px);
+      padding-block: 36px 48px;
+      border-top: 1px solid var(--line);
+    }
+    h2 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.28; letter-spacing: -.02em; }
+    .facts { padding: 0; list-style: none; margin: 14px 0 0; }
+    .facts li { padding-block: 11px; color: var(--muted); line-height: 1.58; }
+    .facts li + li { border-top: 1px solid var(--line); }
+    .billing-links { margin-top: 11px; display: flex; flex-wrap: wrap; column-gap: 15px; row-gap: 9px; }
+    .install {
+      padding: 24px;
+      border: 1px solid #d1d3d0;
+      background: var(--surface);
+      border-radius: 10px;
+    }
+    .install p { margin-top: 9px; color: var(--muted); line-height: 1.6; }
+    .install textarea {
+      width: 100%;
+      display: block;
+      min-height: 126px;
+      margin: 14px 0 11px;
+      padding: 10px 12px;
+      resize: vertical;
+      border: 1px solid #c3cbd2;
+      border-radius: 6px;
+      background: #f4f5f5;
+      color: var(--text);
+      font-size: .88rem;
+      line-height: 1.52;
+    }
+    .copy-area { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px; row-gap: 8px; }
+    #copy-status { margin: 0; font-size: .85rem; }
+    code { font-size: .9em; font-family: Consolas, monospace; }
+    .site-footer { padding-block: 18px 27px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+    @media (max-width: 780px) {
+      .wrap { width: min(calc(100% - 40px), 580px); }
+      .hero, .content { grid-template-columns: 1fr; }
+      .hero { padding-block: 37px 32px; }
+      .lead { margin-top: 16px; }
+      .actions { margin-top: 20px; }
+      .preview { min-height: 260px; }
+      .preview-desktop { padding: 16px 14px 12px; gap: 12px; }
+      .content { padding-block: 27px 35px; }
+      .install { padding: 18px; }
+    }
+    @media (max-width: 385px) {
+      .wrap { width: calc(100% - 32px); }
+      .site-header { padding-block: 15px; gap: 10px; }
+      .taskbar { padding-inline: 12px; gap: 7px; }
+      .taskbar-strip { gap: 4px; padding-inline: 6px; }
+      .preview-desktop { grid-template-columns: 1fr; }
+      .preview-panel { justify-self: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header wrap">
+    <div class="site-name"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AI 用量面板</div>
+    <a class="doc-link" href="https://github.com/HelloPages/ai-usage-panel">GitHub 原始碼</a>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="compat">Windows 11</p>
+        <h1 id="page-title">AI 用量面板</h1>
+        <p class="lead">在工作列查看 Codex、Claude Code 和 Antigravity 的訂閱剩餘用量。滑過看明細，點一下固定。</p>
+        <div class="actions">
+          <a class="button primary" href="./downloads/Install-AIUsagePanel.ps1" download>下載 Windows 安裝器</a>
+          <a class="button" href="#install">讓 AI 幫你裝</a>
+        </div>
+      </div>
+      <figure>
+        <div class="preview">
+          <div class="preview-desktop">
+            <span class="demo-label">示意數字</span>
+            <div class="preview-panel">
+              <p class="demo-title">訂閱剩餘用量</p>
+              <dl>
+                <div class="usage"><dt>Codex</dt><dd>75%</dd></div>
+                <div class="usage"><dt>Claude Code</dt><dd>42%</dd></div>
+                <div class="usage"><dt>Antigravity</dt><dd>58%</dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="taskbar">
+            <span class="taskbar-caption">工作列</span>
+            <span class="taskbar-strip">Cdx 75% <span aria-hidden="true">·</span> Cld 42% <span aria-hidden="true">·</span> AG 58%</span>
+          </div>
+        </div>
+        <figcaption>工作列空間較窄時，每3秒輪播一項。</figcaption>
+      </figure>
+    </section>
+    <div class="content">
+      <section aria-labelledby="requirements-heading">
+        <h2 id="requirements-heading">使用前確認</h2>
+        <ul class="facts">
+          <li>需要 Windows 11 和 Node.js。安裝並登入想查看的官方 CLI 即可。</li>
+          <li>每10分鐘更新一次，以唯讀方式查詢訂閱用量。</li>
+          <li>API 餘額可到官方帳務頁查看。
+            <div class="billing-links">
+              <a href="https://platform.openai.com/settings/organization/billing/credit-grants">OpenAI 點數</a>
+              <a href="https://platform.claude.com/spending/billing">Claude 帳務</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+      <section class="install" id="install" aria-labelledby="install-heading">
+        <h2 id="install-heading">讓桌面版 AI 幫你安裝</h2>
+        <p>在 Windows 電腦上，把下面整段貼給有本機操作權限的 AI。</p>
+        <textarea id="install-prompt" aria-label="給桌面版 AI 的安裝提示詞" readonly>請幫我安裝公開版 AI 用量面板 v1.5.0。先確認這台電腦是 Windows 11、已有 Node.js，再從 https://hellopages.github.io/ai-usage-panel/downloads/Install-AIUsagePanel.ps1 下載安裝器。請先檢查 https://github.com/HelloPages/ai-usage-panel 的原始碼及下載檔相符，再執行安裝器，只安裝到目前 Windows 使用者，不使用管理員權限。完成後驗證工作列小條顯示與明細展開，核對已登入的 CLI 能讀到各自的訂閱用量。如果有 CLI 需要登入，請讓我從官方登入流程操作。不要建立金鑰、讀出憑證或呼叫付費模型。請回報版本與實測結果。</textarea>
+        <div class="copy-area">
+          <button class="button" type="button" id="copy-prompt" hidden>複製安裝提示詞</button>
+          <p id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+        <p>登入 Windows 後會自動啟動。要移除時，執行同一支安裝器並加上 <code>-Uninstall</code>。</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer wrap">
+    <span>AI 用量面板 v1.5.0</span>
+  </footer>
+  <script>
+    const copyButton = document.getElementById('copy-prompt');
+    const promptField = document.getElementById('install-prompt');
+    const copyStatus = document.getElementById('copy-status');
+
+    copyButton.hidden = false;
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(promptField.value);
+        copyStatus.textContent = '已複製';
+      } catch {
+        promptField.focus();
+        promptField.select();
+        copyStatus.textContent = '已選取，請使用裝置的複製功能';
+      }
+    });
+  </script>
+</body>
+</html>

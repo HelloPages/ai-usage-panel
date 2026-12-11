@@ -1,0 +1,5 @@
+.env
+.env.*
+usage.json
+*.log
+browser-profile/
