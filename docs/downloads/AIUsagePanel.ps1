@@ -7,7 +7,7 @@ $script:node = (Get-Command node.exe -ErrorAction Stop).Source
 $script:collectorPath = Join-Path $PSScriptRoot 'collect.mjs'
 $script:collector = $null
 $script:lastRead = $null
-$script:version = 'v1.5.0'
+$script:version = 'v1.5.1'
 $script:strip = $null
 $script:stripLabel = $null
 $script:stripWidth = 0
@@ -268,8 +268,11 @@ function Read-PresentationState {
             Update-CodexExpiry
         }
         $tone = if ($record.error -or $record.snapshot) {'#F0C99A'} else {'#F2F6FE'}
-        Set-ValueLabel $entry.Value $record.value $tone
-        $entry.Detail.Text = if ($record.observedAt -or -not $record.error) { $record.detail } else { $record.error }
+        $codexStale = $key -eq 'codex' -and $record.error -and ($record.lastSuccessAt -or $record.observedAt)
+        $displayValue = if ($codexStale) { '待更新' } else { $record.value }
+        Set-ValueLabel $entry.Value $displayValue $tone
+        $entry.Detail.Text = if ($codexStale) { '上次結果 · ' + $record.detail }
+            elseif ($record.observedAt -or -not $record.error) { $record.detail } else { $record.error }
         $entry.Value.ToolTip = $record.error
         $entry.Detail.ToolTip = $record.error
         $stamp = ''
@@ -348,7 +351,8 @@ function Update-StripText {
     if ($null -eq $script:stripLabel -or $script:stripWidth -le 0) { return }
     $caps = [ordered]@{codex=@('Codex','Cdx','Cd'); claude=@('Claude','Cld','Cl'); antigravity=@('Antigravity','AG','AG')}
     $values = @(foreach ($key in $caps.Keys) {
-        $value = $script:controls[$key].Value.Text
+        $entry = $script:controls[$key]
+        $value = if ($entry.Value.ToolTip) { '—' } else { $entry.Value.Text }
         if ($value -match '^\d+(\.\d+)?%$') { $value } else { '—' }
     })
     $names = @($caps.Values)

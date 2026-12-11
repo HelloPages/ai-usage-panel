@@ -291,7 +291,7 @@
       <section class="install" id="install" aria-labelledby="install-heading">
         <h2 id="install-heading">讓桌面版 AI 幫你安裝</h2>
         <p>在 Windows 電腦上，把下面整段貼給有本機操作權限的 AI。</p>
-        <textarea id="install-prompt" aria-label="給桌面版 AI 的安裝提示詞" readonly>請幫我安裝公開版 AI 用量面板 v1.5.0。先確認這台電腦是 Windows 11、已有 Node.js，再從 https://hellopages.github.io/ai-usage-panel/downloads/Install-AIUsagePanel.ps1 下載安裝器。請先檢查 https://github.com/HelloPages/ai-usage-panel 的原始碼及下載檔相符，再執行安裝器，只安裝到目前 Windows 使用者，不使用管理員權限。完成後驗證工作列小條顯示與明細展開，核對已登入的 CLI 能讀到各自的訂閱用量。如果有 CLI 需要登入，請讓我從官方登入流程操作。不要建立金鑰、讀出憑證或呼叫付費模型。請回報版本與實測結果。</textarea>
+        <textarea id="install-prompt" aria-label="給桌面版 AI 的安裝提示詞" readonly>請幫我安裝公開版 AI 用量面板 v1.5.1。先確認這台電腦是 Windows 11、已有 Node.js，再從 https://hellopages.github.io/ai-usage-panel/downloads/Install-AIUsagePanel.ps1 下載安裝器。請先檢查 https://github.com/HelloPages/ai-usage-panel 的原始碼及下載檔相符，再執行安裝器，只安裝到目前 Windows 使用者，不使用管理員權限。完成後驗證工作列小條顯示與明細展開，核對已登入的 CLI 能讀到各自的訂閱用量。如果有 CLI 需要登入，請讓我從官方登入流程操作。不要建立金鑰、讀出憑證或呼叫付費模型。請回報版本與實測結果。</textarea>
         <div class="copy-area">
           <button class="button" type="button" id="copy-prompt" hidden>複製安裝提示詞</button>
           <p id="copy-status" role="status" aria-live="polite"></p>
@@ -301,7 +301,7 @@
     </div>
   </main>
   <footer class="site-footer wrap">
-    <span>AI 用量面板 v1.5.0</span>
+    <span>AI 用量面板 v1.5.1</span>
   </footer>
   <script>
     const copyButton = document.getElementById('copy-prompt');

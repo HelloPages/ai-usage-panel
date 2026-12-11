@@ -2,7 +2,7 @@
 
 Windows 11 工作列的訂閱用量小工具。用自己的 Codex、Claude Code 或 Antigravity 登入各自的 CLI，就能在工作列看剩餘量，移入看明細，點一下固定。
 
-**公開版 v1.5.0** · [安裝與操作說明](https://hellopages.github.io/ai-usage-panel/) · [下載安裝程式](https://hellopages.github.io/ai-usage-panel/downloads/Install-AIUsagePanel.ps1)
+**公開版 v1.5.1** · [安裝與操作說明](https://hellopages.github.io/ai-usage-panel/) · [下載安裝程式](https://hellopages.github.io/ai-usage-panel/downloads/Install-AIUsagePanel.ps1)
 
 ## 安裝
 

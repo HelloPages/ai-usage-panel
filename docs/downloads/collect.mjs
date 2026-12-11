@@ -55,9 +55,25 @@ function numberOrNull(value) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-function appServerQuota() {
+async function findPackagedCodex() {
+  const powershell = path.join(process.env.SystemRoot ?? 'C:\\Windows',
+    'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const lookup = [
+    '$package = Get-AppxPackage -Name OpenAI.Codex | Sort-Object Version -Descending | Select-Object -First 1;',
+    'if ($package) { [Console]::WriteLine((Join-Path $package.InstallLocation "app/resources/codex.exe")) }',
+  ].join(' ');
+  try {
+    const { stdout } = await execFileAsync(powershell,
+      ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', lookup],
+      { windowsHide: true, timeout: 12000, maxBuffer: 65536 });
+    const executable = stdout.trim();
+    return path.isAbsolute(executable) && existsSync(executable) ? executable : null;
+  } catch { return null; }
+}
+
+function appServerQuota(executable) {
   return new Promise((resolve,reject) => {
-    const child = spawn('codex.exe',['app-server','--listen','stdio://'],{
+    const child = spawn(executable,['app-server','--listen','stdio://'],{
       cwd:dataRoot, windowsHide:true, stdio:['pipe','pipe','ignore']
     });
     let finished = false;
@@ -73,7 +89,7 @@ function appServerQuota() {
       if (error) reject(error); else resolve(value);
     }
     function send(message) { child.stdin.write(JSON.stringify({jsonrpc:'2.0', ...message})+'\n'); }
-    child.on('error',()=>finish(new Error('本機找不到 Codex CLI')));
+    child.on('error', error => finish(error));
     child.on('exit',()=>finish(new Error('Codex App Server 未回傳用量')));
     child.stdin.on('error',()=>finish(new Error('Codex App Server 未回傳用量')));
     lines.on('line',line=>{
@@ -89,12 +105,20 @@ function appServerQuota() {
         finish(null,reply.result);
       }
     });
-    send({id:1,method:'initialize',params:{clientInfo:{name:'ai-usage-panel',title:'AI Usage Panel',version:'1.5.0'}}});
+    send({id:1,method:'initialize',params:{clientInfo:{name:'ai-usage-panel',title:'AI Usage Panel',version:'1.5.1'}}});
   });
 }
 
-async function readCodex() {
-  const reply = await appServerQuota();
+export async function readCodex() {
+  let reply;
+  try {
+    reply = await appServerQuota('codex.exe');
+  } catch (error) {
+    if (!['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) throw error;
+    const packaged = await findPackagedCodex();
+    if (!packaged) throw new Error('本機找不到 Codex CLI');
+    reply = await appServerQuota(packaged);
+  }
   const limits = reply.rateLimitsByLimitId?.codex ?? reply.rateLimits;
   const windows = [limits?.primary,limits?.secondary].filter(item=>Number.isFinite(item?.usedPercent));
   if (!windows.length) throw new Error('Codex 未回傳可顯示的用量');

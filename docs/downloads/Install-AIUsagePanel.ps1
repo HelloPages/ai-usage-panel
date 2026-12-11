@@ -7,7 +7,7 @@ param(
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs/AIUsagePanel')
 )
 $ErrorActionPreference = 'Stop'
-$version = '1.5.0'
+$version = '1.5.1'
 $installRoot = [IO.Path]::GetFullPath($InstallDir)
 $versionRoot = Join-Path $installRoot "versions/$version"
 $installedPanel = Join-Path $versionRoot 'AIUsagePanel.ps1'
@@ -21,8 +21,8 @@ $quote = [char]34
 $versionsDir = Join-Path $installRoot 'versions'
 $launcherArgument = $quote + $launcher + $quote
 $hashes = [ordered]@{
-    'AIUsagePanel.ps1' = 'C187763B66AD2B65379E291D5D4480216592F42D8E340DCF3E8C3A6E32E37832'
-    'collect.mjs' = 'C782615FA71090F0FAC33FBC799A4A12BF228C62D9C18FA6253982EDDFFD8765'
+    'AIUsagePanel.ps1' = '3B06DE9F79C80A5D6BCD22653B6E30292D2C94F5F311A06D4D2ED2FCE99D35B9'
+    'collect.mjs' = 'A3F60A60205F5C62AE69E124D0D271A07DD0237505887F35D0EE4D6E94C968DA'
 }
 $source = 'https://hellopages.github.io/ai-usage-panel/downloads/'
 if (!$shortcut -and !$NoStartup -and !$Uninstall) { throw '找不到目前使用者的 Windows 啟動資料夾。' }
